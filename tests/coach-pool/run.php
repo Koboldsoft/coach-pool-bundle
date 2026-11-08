@@ -276,7 +276,7 @@ if (in_array('--preview', $argv, true)) {
         $item['presentation'] = \Koboldsoft\CoachPoolBundle\Service\PoolPresentation::forContact($item);
         $view['entries'][$i + 1] = $item;
     }
-    $css = file_get_contents(dirname(__DIR__, 2).'/files/themes/webapp/css/coach-pool.css');
+    $css = file_get_contents(dirname(__DIR__, 2).'/src/Koboldsoft/CoachPoolBundle/coach-pool-bundle/src/Resources/public/css/coach-pool.css');
     $html = '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anfragen-Pinnwand Vorschau</title><style>body{font-family:Arial,sans-serif;background:#f5f6f8;margin:24px auto;max-width:1240px;padding:0 16px}'.$css.'</style><h1>Anfragen-Pinnwand</h1>';
     $html .= (new PoolTemplateHarness($view))->render();
     $html .= (new PoolTemplateHarness(array_merge($view, ['reviewMode' => true])))->render();

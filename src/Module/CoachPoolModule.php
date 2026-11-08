@@ -26,7 +26,7 @@ class CoachPoolModule extends Module
 
     protected function compile(): void
     {
-        $GLOBALS['TL_CSS'][] = 'files/themes/webapp/css/coach-pool.css';
+        $GLOBALS['TL_CSS'][] = 'bundles/coachpool/css/coach-pool.css';
         $container = System::getContainer();
         $request = $container->get('request_stack')->getCurrentRequest();
         global $objPage;

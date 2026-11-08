@@ -2,7 +2,7 @@
     "name": "koboldsoft/coach-pool-bundle",
     "description": "Coach-Pool mit HubSpot-Kontaktanbindung für Contao 4.9",
     "type": "contao-bundle",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "require": {
         "php": "^7.4 || ^8.0",
         "contao/core-bundle": "^4.9",

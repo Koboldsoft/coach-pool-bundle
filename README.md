@@ -65,7 +65,7 @@ API-Referenzen:
 
 ## Installation aus diesem Repository
 
-Das Repository enthält das Composer-Bundle im Wurzelverzeichnis. Die mitgelieferte Datei `files/themes/webapp/css/coach-pool.css` in denselben relativen Pfad des Contao-Projekts kopieren; das Frontend-Modul lädt sie von dort.
+Das Repository enthält das Composer-Bundle im Wurzelverzeichnis. Die CSS-Datei liegt als öffentliches Bundle-Asset unter `src/Resources/public/css/coach-pool.css`. Contao/Symfony veröffentlicht sie bei der Installation unter `bundles/coachpool/css/coach-pool.css`; das Frontend-Modul lädt sie direkt von dort. Manuelles Kopieren in ein Theme-Verzeichnis ist nicht erforderlich.
 
 Die Tests unter `tests/coach-pool/run.php` sind Integrationstests für die oben beschriebene Projektstruktur: zum Ausführen in denselben Pfad des Contao-Projekts kopieren. Sie verwenden dessen `vendor/autoload.php` und erwarten das Bundle unter `src/Koboldsoft/CoachPoolBundle/coach-pool-bundle`.
 
@@ -98,3 +98,15 @@ php tests/coach-pool/release.php
 Validierung dieser Änderung: 93 lokale Prüfungen bestanden. Der vollständige Contao-Container konnte in dieser Umgebung nicht fertig geprüft/aktiviert werden: Der bestehende Cache gehört einem anderen Benutzer; ein isolierter Containeraufbau scheitert außerdem an der vorhandenen inkompatiblen Methodensignatur `AssetPopulator::populate()` im MetaModels-Paket unter der verfügbaren PHP-Version. Diese Abhängigkeit wurde nicht verändert.
 
 Die außerhalb des Bundles nötigen Contao-Listener-Änderungen sind unter `integration/contao/` als gezielter Patch und Integrationsdateien mitgeliefert. Sie werden nicht automatisch installiert.
+
+
+## Version 1.1.1: CSS nach Composer-Installation
+
+Der frühere Theme-Pfad wurde bei einer reinen Composer-Installation nicht automatisch befüllt. Das Stylesheet wird jetzt über den Standardmechanismus für öffentliche Bundle-Assets ausgeliefert. Nach dem Update auf 1.1.1 die Composer-/Contao-Installationsschritte ausführen. Falls Composer-Skripte deaktiviert waren, im Contao-Projekt nachholen:
+
+```bash
+php vendor/bin/contao-console assets:install web --symlink --relative --env=prod
+php vendor/bin/contao-console cache:clear --env=prod
+```
+
+`web` gegebenenfalls durch das tatsächliche öffentliche Verzeichnis (z. B. `public`) ersetzen. Beide Befehle mit dem für die Installation vorgesehenen Benutzer ausführen. Anschließend die Seite im Browser neu laden. Der CSS-Aufruf `bundles/coachpool/css/coach-pool.css` muss erfolgreich sein. Eigene Template-Overrides mit einem fest eingebauten alten Theme-Pfad ebenfalls anpassen.

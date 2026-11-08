@@ -119,4 +119,34 @@ $member->vertriebsteam = 0;
 check($method->invoke($listener, $member) === '', 'removing team clears HubSpot assignment');
 check($container->get(NumberAllocator::class) instanceof NumberAllocator, 'allocator registered in compiled container');
 check(strpos($html ?? '', 'RAW-FORM-SECRET') === false, 'release keeps raw data private');
+// Exercise Symfony's real asset installer against a clean public directory.
+class PoolAssetKernel extends \Symfony\Component\HttpKernel\Kernel
+{
+    public function registerBundles(): iterable { return [new \Koboldsoft\CoachPoolBundle\CoachPoolBundle()]; }
+    public function registerContainerConfiguration(\Symfony\Component\Config\Loader\LoaderInterface $loader): void {}
+    public function getBundles(): array { return iterator_to_array((function () { yield from $this->registerBundles(); })()); }
+}
+$assetDirectory = sys_get_temp_dir().'/coach-pool-assets-'.bin2hex(random_bytes(6));
+$filesystem = new \Symfony\Component\Filesystem\Filesystem();
+$filesystem->mkdir($assetDirectory);
+$assetApplication = new class extends \Symfony\Component\Console\Application {
+    public function getKernel() { return new PoolAssetKernel('prod', false); }
+};
+$assetCommand = new \Symfony\Bundle\FrameworkBundle\Command\AssetsInstallCommand($filesystem, dirname(__DIR__, 2));
+$assetCommand->setApplication($assetApplication);
+try {
+    foreach ([[], ['--symlink' => true, '--relative' => true]] as $options) {
+        $status = $assetCommand->run(
+            new \Symfony\Component\Console\Input\ArrayInput(['target' => $assetDirectory] + $options),
+            new \Symfony\Component\Console\Output\BufferedOutput()
+        );
+        check($status === 0, 'real Symfony assets installation succeeds');
+        $installed = $assetDirectory.'/bundles/coachpool/css/coach-pool.css';
+        check(is_file($installed) && strpos(file_get_contents($installed), '.coach-pool-view') !== false, 'stylesheet installed at module URL in clean public directory');
+    }
+    $moduleSource = file_get_contents(dirname(__DIR__, 2).'/src/Koboldsoft/CoachPoolBundle/coach-pool-bundle/src/Module/CoachPoolModule.php');
+    check(strpos($moduleSource, "'bundles/coachpool/css/coach-pool.css'") !== false && strpos($moduleSource, 'files/themes/') === false, 'module loads the installed bundle asset');
+} finally {
+    $filesystem->remove($assetDirectory);
+}
 echo 'Release OK: '.$checks." checks passed\n";
