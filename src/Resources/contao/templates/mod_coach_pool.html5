@@ -14,8 +14,11 @@ $labels = [
 ?>
 <div class="coach-pool-view">
 <?php if (!$this->authorized): ?>
-  <p class="cp-notice"><?= $this->reviewMode ? 'Diese Vergabeansicht steht nur den im Modul ausgewählten Prüferinnen und Prüfern des Teams C-Pro zur Verfügung.' : 'Der Coach-Pool steht angemeldeten Coaches mit Team C-Pro zur Verfügung.' ?></p>
+  <p class="cp-notice"><?= $this->reviewMode ? 'Diese Vergabeansicht steht nur den im Modul ausgewählten Prüferinnen und Prüfern des Teams C-Pro zur Verfügung.' : 'Die Anfragen-Pinnwand steht angemeldeten Coaches mit Team C-Pro zur Verfügung.' ?></p>
 <?php else: ?>
+  <?php if (!$this->reviewMode): ?>
+    <?php $this->insert('coach_pool_notices'); ?>
+  <?php endif; ?>
   <?php if ($this->message): ?><p class="cp-notice cp-success" role="status"><?= $escape($this->message) ?></p><?php endif; ?>
   <?php if ($this->error): ?><p class="cp-notice cp-error" role="alert"><?= $escape($this->error) ?></p><?php endif; ?>
   <?php if (!$this->error && !$this->entries): ?><p class="cp-notice">Aktuell sind keine Anfragen in dieser Ansicht vorhanden.</p><?php endif; ?>
@@ -68,7 +71,7 @@ $labels = [
         <!-- Ausschließlich die redaktionell fertige Kurzbeschreibung, kein Formular-Freitext. -->
         <?php if (!empty($entry['pool_kurzbeschreibung'])): ?><p class="cp-short"><?= nl2br($escape($entry['pool_kurzbeschreibung'])) ?></p><?php endif; ?>
         <div class="cp-facts">
-          <span>📍 <b><?= $escape(($entry['city'] ?? '') ?: 'Ort offen') ?></b> · <?= $escape(($entry['coachingformat'] ?? '') ?: 'Format offen') ?></span>
+          <span>📍 <b><?= $escape(($entry['city'] ?? '') ?: 'Ort offen') ?></b> · <?= $escape($p['format'] ?: 'Format offen') ?></span>
           <span>🕐 Start: <b><?= $escape(($entry['zeitraum_fur_start'] ?? '') ?: 'Noch offen') ?></b></span>
           <?php if (!empty($entry['bevorzugter_kontaktweg'])): ?><span>Kontakt per <b><?= $escape($entry['bevorzugter_kontaktweg']) ?></b></span><?php endif; ?>
           <?php if ($p['expiry']): ?><span>Gutschein gültig bis <b><?= $escape($p['expiry']) ?></b></span><?php endif; ?>
@@ -83,7 +86,7 @@ $labels = [
             <?php if (!empty($entry['pool_kurzbeschreibung'])): ?><p><?= nl2br($escape($entry['pool_kurzbeschreibung'])) ?></p><?php endif; ?>
             <dl><?php foreach ($labels as $property => $label): ?>
               <?php if (isset($entry[$property]) && $entry[$property] !== ''): ?>
-                <dt><?= $escape($label) ?></dt><dd><?= $escape($property === 'gutscheingultigkeit' ? $p['expiry'] : $entry[$property]) ?></dd>
+                <dt><?= $escape($label) ?></dt><dd><?= $escape($property === 'gutscheingultigkeit' ? $p['expiry'] : ($property === 'coachingformat' ? $p['format'] : $entry[$property])) ?></dd>
               <?php endif; ?>
             <?php endforeach; ?></dl>
           </details>

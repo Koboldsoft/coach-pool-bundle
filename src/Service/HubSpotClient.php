@@ -19,11 +19,13 @@ class HubSpotClient
 
     private HttpClientInterface $http;
     private string $token;
+    private string $fallbackOwner;
 
-    public function __construct(HttpClientInterface $http, string $token)
+    public function __construct(HttpClientInterface $http, string $token, string $fallbackOwner = '')
     {
         $this->http = $http;
         $this->token = $token;
+        $this->fallbackOwner = trim($fallbackOwner);
     }
 
     /** Die normale Ansicht erhält niemals die E-Mail-Adressen anderer Coaches. */
@@ -122,19 +124,58 @@ class HubSpotClient
         foreach (array_unique([$contactId, $coachId]) as $id) {
             $associations[] = ['to' => ['id' => $id], 'types' => [['associationCategory' => 'HUBSPOT_DEFINED', 'associationTypeId' => 204]]];
         }
+        $contact = $this->contact($contactId, ['hubspot_owner_id']);
+        $owner = trim((string) ($contact['properties']['hubspot_owner_id'] ?? '')) ?: $this->fallbackOwner;
+        if ($owner !== '' && !ctype_digit($owner)) {
+            throw new \RuntimeException('Ungültige Aufgaben-Zuständigkeit.');
+        }
         $task = $this->request('POST', '/crm/v3/objects/tasks', [
             'properties' => [
                 'hs_timestamp' => gmdate('Y-m-d\TH:i:s\Z', strtotime('+1 weekday')),
-                'hs_task_subject' => 'Coach-Pool: Interesse an Anfrage '.$number,
+                'hs_task_subject' => 'Anfragen-Pinnwand: Interesse an Anfrage '.$number,
                 'hs_task_body' => htmlspecialchars('Coach: '.$email.'. Bitte Passung prüfen und anschließend manuell freigeben. Es wurde keine Zusage versendet.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                 'hs_task_status' => 'NOT_STARTED', 'hs_task_priority' => 'MEDIUM',
                 'hs_task_type' => 'TODO',
-            ], 'associations' => $associations,
+            ] + ($owner !== '' ? ['hubspot_owner_id' => $owner] : []), 'associations' => $associations,
         ]);
         if (empty($task['id'])) {
             throw new \RuntimeException('HubSpot hat keine Aufgaben-ID geliefert.');
         }
         return (string) $task['id'];
+    }
+
+    /** All active contacts, bypassing the eventually consistent search index. */
+    public function numberedContacts(): array
+    {
+        $contacts = [];
+        foreach (['false', 'true'] as $archived) {
+        $query = ['limit' => 100, 'properties' => 'pool_nummer,pool_status', 'archived' => $archived];
+        $seen = [];
+        do {
+            $page = $this->request('GET', '/crm/v3/objects/contacts?'.http_build_query($query));
+            if (!isset($page['results']) || !is_array($page['results'])) {
+                throw new \RuntimeException('Ungültige HubSpot-Kontaktliste.');
+            }
+            foreach ($page['results'] as $contact) {
+                $contacts[(string) $contact['id']] = array_intersect_key($contact['properties'] ?? [], array_flip(['pool_nummer', 'pool_status'])) + ['archived' => $archived === 'true'];
+            }
+            $after = $page['paging']['next']['after'] ?? null;
+            if ($after !== null) {
+                if (isset($seen[(string) $after])) { throw new \RuntimeException('HubSpot-Paginierung wiederholt sich.'); }
+                $seen[(string) $after] = true;
+                $query['after'] = (string) $after;
+            }
+        } while ($after !== null);
+        }
+        return $contacts;
+    }
+
+    public function updateNumber(string $id, string $number): void
+    {
+        if (!ctype_digit($id) || !preg_match('/^[0-9]{2,}$/D', $number)) {
+            throw new \InvalidArgumentException('Ungültige Anfrage-Nummer.');
+        }
+        $this->request('PATCH', '/crm/v3/objects/contacts/'.$id, ['properties' => ['pool_nummer' => $number]]);
     }
 
     private function request(string $method, string $path, ?array $body = null): array

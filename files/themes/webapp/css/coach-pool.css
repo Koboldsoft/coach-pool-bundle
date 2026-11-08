@@ -120,3 +120,26 @@
 .coach-pool-view .cp-choice input { margin-top:4px; }
 .coach-pool-view .cp-choice small { display:block; color:var(--cp-grey); }
 @media(max-width:600px) { .coach-pool-view .cp-card { padding:16px; } .coach-pool-view .cp-table { min-width:760px; } }
+
+/* Mitteilungen für Coaches */
+.coach-pool-view{--line:#e6e8ec;--muted:#6b7280;--card:#fff;--green:#0e9f7e;--green-soft:#e8f6f1;--blue:#3b4a9e;--blue-soft:#eef0fb;--amber:#b7791f;--amber-soft:#fdf6e7;--magenta:#d6249f;--magenta-soft:#fcebf6}
+  .coach-pool-view .mitteilungen{margin-bottom:24px}
+  .coach-pool-view .mitteilungen > h2{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+  .coach-pool-view .msgs{display:grid;gap:12px}
+  .coach-pool-view .msg{display:grid;grid-template-columns:48px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:16px 18px}
+  .coach-pool-view .msg .icon{width:48px;height:48px;border-radius:12px;background:var(--c-soft);display:grid;place-items:center;font-size:24px}
+  .coach-pool-view .msg .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--c);background:var(--c-soft);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+  .coach-pool-view .msg .datum{font-size:12px;color:var(--muted);margin-left:8px}
+  .coach-pool-view .msg h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+  .coach-pool-view .msg .heisst{font-size:15px;line-height:1.5;margin:0 0 10px}
+  .coach-pool-view .msg details{font-size:14px;line-height:1.5;color:#444}
+  .coach-pool-view .msg summary{cursor:pointer;color:var(--blue);font-weight:600;margin-bottom:6px}
+  .coach-pool-view .msg ul{margin:6px 0 0;padding-left:18px}
+  .coach-pool-view .msg a{color:var(--blue);font-weight:600}
+  .coach-pool-view .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .coach-pool-view .btn{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--c);color:#fff !important;text-decoration:none;font-size:14px}
+  .coach-pool-view .btn.ghost{background:var(--c-soft);color:var(--c) !important}
+  .coach-pool-view .m-pin{--c:var(--green);--c-soft:var(--green-soft)}
+  .coach-pool-view .m-nrw{--c:var(--amber);--c-soft:var(--amber-soft)}
+  .coach-pool-view .m-profil{--c:var(--magenta);--c-soft:var(--magenta-soft)}
+  @media (max-width:480px){.coach-pool-view .msg{grid-template-columns:1fr}.coach-pool-view .msg .icon{width:40px;height:40px;font-size:20px}.coach-pool-view .msg h3{font-size:18px}}

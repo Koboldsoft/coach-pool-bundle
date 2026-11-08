@@ -1,0 +1,75 @@
+--- a/src/EventListener/DataContainer/MemberUpdateCallbackListener.php
++++ b/src/EventListener/DataContainer/MemberUpdateCallbackListener.php
+@@ -114,6 +114,29 @@
+                 );
+             }
+         }
++    }
++
++    /** Team changes in MetaModels must also reach HubSpot without invoking Sevdesk. */
++    public function syncHubSpotTeam(int $memberId): void
++    {
++        $member = MemberModel::findByPk($memberId);
++        if ($member && $member->email && $member->id_hubspot) {
++            $member->vertriebsteam = $this->db->fetchOne('SELECT vertriebsteam FROM tl_member WHERE id = ?', [$memberId]);
++            $this->updateHubSpotContact($member, true);
++        }
++    }
++
++    private function hubSpotTeam(MemberModel $member): ?string
++    {
++        $teamId = (int) $member->vertriebsteam;
++        if ($teamId < 1) { return ''; }
++        $name = trim((string) $this->db->fetchOne('SELECT team FROM mm_vertriebsteam WHERE id = ?', [$teamId]));
++        // HubSpot accepts only these internal enumeration values.
++        if (preg_match('/^(?:C[ -]?Pro|Coaching Pro)(?:\s*\/\s*(?:C[ -]?Pro|Coaching Pro))?$/i', $name)) { return 'C-Pro'; }
++        foreach (['COBIDA', 'TWC'] as $team) {
++            if (strcasecmp($name, $team) === 0) { return $team; }
++        }
++        return null;
+     }
+ 
+     /**
+@@ -336,6 +359,8 @@
+ 
+         // Leere Werte entfernen, damit keine leeren Felder an HubSpot gesendet werden
+         $data['properties'] = array_filter($data['properties'], static fn ($value) => $value !== null && $value !== '');
++        $team = $this->hubSpotTeam($member);
++        if ($team !== null) { $data['properties']['team'] = $team; }
+ 
+         // cURL initialisieren
+         $ch = curl_init($url);
+@@ -396,6 +421,10 @@
+ 
+             // ID übernehmen
+             $decoded['id'] = $matches[1] ?? null;
++            if (!empty($decoded['id'])) {
++                $member->id_hubspot = $decoded['id'];
++                $this->updateHubSpotContact($member);
++            }
+         } // Allgemeine API Fehler behandeln
+         elseif ($httpCode < 200 || $httpCode >= 300) {
+ 
+@@ -417,7 +446,7 @@
+     /**
+      * Updated einen bestehenden HubSpot-Kontakt
+      */
+-    private function updateHubSpotContact(MemberModel $member): void
++    private function updateHubSpotContact(MemberModel $member, bool $teamOnly = false): void
+     {
+         if (empty($member->id_hubspot)) {
+             return;
+@@ -441,6 +470,13 @@
+ 
+         // Leere Werte rausfiltern
+         $data['properties'] = array_filter($data['properties'], static fn ($value) => $value !== null && $value !== '');
++        $team = $this->hubSpotTeam($member);
++        if ($team !== null) { $data['properties']['team'] = $team; }
++
++        if ($teamOnly) {
++            if ($team === null) { return; }
++            $data['properties'] = ['team' => $team];
++        }
+ 
+         $ch = curl_init($url);
+ 

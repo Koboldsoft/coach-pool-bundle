@@ -68,3 +68,33 @@ API-Referenzen:
 Das Repository enthält das Composer-Bundle im Wurzelverzeichnis. Die mitgelieferte Datei `files/themes/webapp/css/coach-pool.css` in denselben relativen Pfad des Contao-Projekts kopieren; das Frontend-Modul lädt sie von dort.
 
 Die Tests unter `tests/coach-pool/run.php` sind Integrationstests für die oben beschriebene Projektstruktur: zum Ausführen in denselben Pfad des Contao-Projekts kopieren. Sie verwenden dessen `vendor/autoload.php` und erwarten das Bundle unter `src/Koboldsoft/CoachPoolBundle/coach-pool-bundle`.
+
+
+## Anfragen-Pinnwand: Änderungen zum 9. November 2026
+
+- Förderetiketten folgen dem geprüften HubSpot-Feld „AVGS Status“, einschließlich der alten internen Werte. Eine Zusage und ein laufender Antrag zählen nicht als vorhandener Gutschein. Ein altes Gültigkeitsdatum überschreibt eine Zusage nicht.
+- Frontend-Titel „Anfragen-Pinnwand“; Mehrfachformate werden mit ` / ` getrennt. Bestehende individuelle Modulüberschriften bleiben erhalten.
+- Oberhalb der Anfragen erscheinen die drei Mitteilungen aus dem gelieferten Entwurf. Texte und Links sind in `coach_pool_notices.html5` pflegbar/übersteuerbar. Die Vergabeansicht enthält keine Mitteilungen.
+- Neue Aufgaben übernehmen `hubspot_owner_id` des anfragenden Kontakts. Ohne Kontaktzuständigkeit greift `COACH_POOL_FALLBACK_OWNER_ID` aus der Umgebung. Hier Birtes **Owner-ID** eintragen, keine User-ID. Ohne diese Konfiguration bleibt die Aufgabe wie bisher ohne Zuständigkeit. Der aktuelle API-Zugang erlaubt das Nachschlagen der Owner-ID nicht.
+
+### Automatische Nummern
+
+Ein minütlicher Contao-Cronjob vergibt für Pinnwand-/zurückgekehrte/reservierte Anfragen ohne Nummer `höchste Nummer + 1`. Alle bereits vergebenen Nummern, auch geschlossene und archivierte Kontakte, bestimmen das Maximum. Einfache Ziffern werden in offenen Anfragen zu mindestens zwei Stellen normalisiert; bestehende Nummern werden ansonsten erhalten. `99` folgt `100`. Geschlossene Anfragen ohne Nummer werden nicht nachträglich nummeriert. Verarbeitungszeitpunkt ist der nächste ausgeführte Cronlauf, nicht unmittelbar der HubSpot-Statuswechsel.
+
+`var/coach-pool/numbers.json` enthält ausschließlich Kontakt-IDs, das Maximum und reservierte Nummern. Dieses Verzeichnis dauerhaft behalten und sichern, auch bei Deployments; es gehört **nicht** in den Cache. Eine Dateisperre verhindert parallele Läufe innerhalb einer Installation, eine vor dem PATCH gespeicherte Reservierung sichert Wiederholungen nach unklaren API-Antworten. Mehrere Instanzen müssen dasselbe Verzeichnis samt Dateisperren verwenden. Andere Systeme dürfen nicht parallel Nummern vergeben. Manuelle Doppelnummern oder ungültige Bestandsnummern stoppen den Lauf, statt weitere Nummern zu vergeben. Ein vollständiger Kontaktabruf vermeidet die Verzögerungen des HubSpot-Suchindex; bei großen Kontaktdatenbeständen die Laufzeit überwachen.
+
+Vor Aktivierung Contao-Container/Cache mit dem Benutzer des Webservers erneuern und sicherstellen, dass Contao-Cron regelmäßig läuft (bei Bedarf System-Cron für `contao:cron`). Keine Datenbankmigration nötig. Der Webserverbenutzer benötigt Schreibzugriff auf `var/coach-pool`.
+
+### Contao-Teamübertragung
+
+Die Projekt-Listener `MemberUpdateCallbackListener` und `VertriebsteamMemberUpdateCallbackListener` senden nun das HubSpot-Feld `team` mit. Unterstützt werden C-Pro/Coaching Pro, COBIDA und TWC. Das Entfernen einer Teamzuordnung leert das Feld. Unbekannte Teams werden nicht als ungültige Dropdownwerte übertragen. Bei bereits vorhandenen HubSpot-Kontakten wird nach einem Anlagekonflikt auch aktualisiert. Änderungen direkt in MetaModels übertragen ausschließlich das Team und lösen keinen Sevdesk-Aufruf aus. Bereits fehlende Teamwerte werden durch erneutes Speichern des Mitglieds oder der Teamzuordnung nachgetragen; es erfolgt kein automatischer Massenabgleich. Der lokale Pinnwandzugang bleibt an `mm_vertriebsteam_member` gebunden.
+
+Zusätzliche lokale Regressionstests ohne produktive HubSpot-Schreibzugriffe:
+
+```bash
+php tests/coach-pool/release.php
+```
+
+Validierung dieser Änderung: 93 lokale Prüfungen bestanden. Der vollständige Contao-Container konnte in dieser Umgebung nicht fertig geprüft/aktiviert werden: Der bestehende Cache gehört einem anderen Benutzer; ein isolierter Containeraufbau scheitert außerdem an der vorhandenen inkompatiblen Methodensignatur `AssetPopulator::populate()` im MetaModels-Paket unter der verfügbaren PHP-Version. Diese Abhängigkeit wurde nicht verändert.
+
+Die außerhalb des Bundles nötigen Contao-Listener-Änderungen sind unter `integration/contao/` als gezielter Patch und Integrationsdateien mitgeliefert. Sie werden nicht automatisch installiert.

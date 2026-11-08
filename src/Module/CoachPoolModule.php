@@ -34,6 +34,10 @@ class CoachPoolModule extends Module
         $request->attributes->set('_coach_pool_private', true);
         $reviewMode = $this->type === 'coach_pool_review';
         $this->Template->reviewMode = $reviewMode;
+        if (!$reviewMode && (!$this->headline || $this->headline === 'Coach-Pool')) {
+            $this->Template->headline = 'Anfragen-Pinnwand';
+            $this->Template->hl = $this->hl ?: 'h1';
+        }
         $this->Template->entries = [];
         $this->Template->interests = [];
         $this->Template->error = '';
@@ -84,7 +88,7 @@ class CoachPoolModule extends Module
             $this->Template->error = $e->getMessage();
         } catch (\Throwable $e) {
             $pool->logLoadFailure($e);
-            $this->Template->error = 'Der Coach-Pool ist gerade nicht erreichbar. Bitte später erneut versuchen.';
+            $this->Template->error = 'Die Anfragen-Pinnwand ist gerade nicht erreichbar. Bitte später erneut versuchen.';
         }
     }
 }

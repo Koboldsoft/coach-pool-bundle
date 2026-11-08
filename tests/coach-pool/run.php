@@ -229,6 +229,7 @@ class PoolTemplateHarness
     private array $data;
     public function __construct(array $data) { $this->data = $data; }
     public function __get($name) { return $this->data[$name] ?? null; }
+    public function insert($name): void { include dirname(__DIR__, 2).'/src/Koboldsoft/CoachPoolBundle/coach-pool-bundle/src/Resources/contao/templates/'.$name.'.html5'; }
     public function extend($name): void {}
     public function block($name): void {}
     public function endblock(): void {}
@@ -276,7 +277,7 @@ if (in_array('--preview', $argv, true)) {
         $view['entries'][$i + 1] = $item;
     }
     $css = file_get_contents(dirname(__DIR__, 2).'/files/themes/webapp/css/coach-pool.css');
-    $html = '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coach-Pool Vorschau</title><style>body{font-family:Arial,sans-serif;background:#f5f6f8;margin:24px auto;max-width:1240px;padding:0 16px}'.$css.'</style><h1>Coach-Pool</h1>';
+    $html = '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anfragen-Pinnwand Vorschau</title><style>body{font-family:Arial,sans-serif;background:#f5f6f8;margin:24px auto;max-width:1240px;padding:0 16px}'.$css.'</style><h1>Anfragen-Pinnwand</h1>';
     $html .= (new PoolTemplateHarness($view))->render();
     $html .= (new PoolTemplateHarness(array_merge($view, ['reviewMode' => true])))->render();
     file_put_contents('/tmp/coach-pool-vorschau.html', $html.'</html>');
@@ -303,6 +304,7 @@ class PoolTestLogger extends \Psr\Log\AbstractLogger
     }
 }
 $container = new \Symfony\Component\DependencyInjection\ContainerBuilder();
+$container->setParameter('kernel.project_dir', dirname(__DIR__, 2));
 $container->register('http_client', MockHttpClient::class);
 $container->register('database_connection', Connection::class)->setSynthetic(true);
 $container->register('logger', PoolTestLogger::class)->setPublic(false);

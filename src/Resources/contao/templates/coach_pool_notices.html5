@@ -1,0 +1,58 @@
+  <section class="mitteilungen" aria-label="Mitteilungen von digi.camp">
+    <h2>Wichtig für dich</h2>
+    <div class="msgs">
+
+      <article class="msg m-pin">
+        <div class="icon">📌</div>
+        <div>
+          <span class="tag">Neu · Pinnwand</span><span class="datum">09.11.2026</span>
+          <h3>Schneller zu neuen Mandaten: Coachees, die sich bei digi.camp gemeldet haben</h3>
+          <p class="heisst">Unten stehen echte Anfragen von Menschen, die uns über die Website kontaktiert haben. Passt eine zu dir, klick auf <strong>„Interesse“</strong>.<br><strong>Wichtig:</strong> Interesse heißt nicht automatisch Zusage. Wir prüfen, wer am besten passt (Ort, Format, Themen, Verfügbarkeit), und melden uns dann bei dir.</p>
+          <details>
+            <summary>So läuft es</summary>
+            <ul>
+              <li>Anfragen sind anonym, Kontaktdaten gibt es erst mit der Freigabe.</li>
+              <li>Nach der Freigabe meldest du dich <strong>innerhalb von 12 Stunden</strong>, so wie die Person es sich gewünscht hat (Telefon oder E-Mail). Das steht bei jeder Anfrage unter „Kontakt per“.</li>
+              <li>Danach das Formular „Infogespräch direkt mit Coach“ ausfüllen. Passt es nicht: „Anderer Coach soll übernehmen“.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+
+      <article class="msg m-profil">
+        <div class="icon">👤</div>
+        <div>
+          <span class="tag">Profil</span><span class="datum">09.11.2026</span>
+          <h3>Mit Profil auf der Website wählen dich Coachees direkt aus</h3>
+          <p class="heisst">Viele Besucher:innen schauen sich auf digi.camp die Coach-Profile an und nennen uns dann einen Wunsch-Coach. <strong>Passt der Wunsch, geht die Anfrage direkt an dich</strong>, ohne Pinnwand. Dafür brauchst du ein aktuelles Profil.</p>
+          <div class="btns">
+            <a class="btn" href="https://share-eu1.hsforms.com/2wIr4MpegQ9uWoTretWjUEw2ewizg">Noch kein Profil? Jetzt erstellen</a>
+            <a class="btn ghost" href="https://share-eu1.hsforms.com/2Sdk-Pm7DTXC1TKRDdnPfyw2ewizg">Profil aktualisieren</a>
+            <a class="btn ghost" href="https://2ewizg.share-eu1.hsforms.com/2v_q-IdeoRs2PcCz3sn_0Ow">Verfügbarkeit ändern</a>
+          </div>
+            <p class="heisst" style="margin:12px 0 0;font-size:14px">Fragen zu deinem Profil oder klappt das Formular nicht? Schreib Claudia: <a href="mailto:claudia.guevara@digi.camp">claudia.guevara@digi.camp</a></p>
+        </div>
+      </article>
+
+      <article class="msg m-nrw">
+        <div class="icon">✍️</div>
+        <div>
+          <span class="tag">NRW · Terminübersicht</span><span class="datum">04.11.2026</span>
+          <h3>Coachees in NRW unterschreiben jetzt jeden Termin einzeln</h3>
+          <p class="heisst">Sonst lehnt die Agentur die Terminübersicht ab und wir können die Stunden nicht abrechnen. Eine Unterschrift am Ende reicht nicht mehr.</p>
+          <details>
+            <summary>Was gilt genau?</summary>
+            <ul>
+              <li>Unterschrift hinter dem Statusfeld, an <strong>jedem</strong> Termin.</li>
+              <li>Von Hand oder digital rechtssicher (z. B. Adobe Sign, Skribble), dann mit Audit Trail oder Zeitstempel.</li>
+              <li>Abgelehnt: kopierte oder am Computer getippte Unterschriften.</li>
+              <li>Betroffen: Aachen-Düren, Brühl, Mönchengladbach, Düsseldorf, Krefeld, Mettmann, Solingen-Wuppertal, Köln, Bergisch Gladbach, Bonn.</li>
+              <li>Fragen: <a href="mailto:coaching@digi.camp">coaching@digi.camp</a></li>
+            </ul>
+          </details>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
