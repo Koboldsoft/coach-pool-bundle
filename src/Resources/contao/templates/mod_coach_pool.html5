@@ -73,7 +73,17 @@ $labels = [
         <div class="cp-facts">
           <span>📍 <b><?= $escape(($entry['city'] ?? '') ?: 'Ort offen') ?></b> · <?= $escape($p['format'] ?: 'Format offen') ?></span>
           <span>🕐 Start: <b><?= $escape(($entry['zeitraum_fur_start'] ?? '') ?: 'Noch offen') ?></b></span>
-          <?php if (!empty($entry['bevorzugter_kontaktweg'])): ?><span>Kontakt per <b><?= $escape($entry['bevorzugter_kontaktweg']) ?></b></span><?php endif; ?>
+          <?php if (!empty($entry['bevorzugter_kontaktweg'])): ?>
+            <?php
+            $contactMethod = trim($entry['bevorzugter_kontaktweg']);
+            $contactLabel = match (strtolower($contactMethod)) {
+                'telefon', 'telefonisch', 'telefonisch (anruf)' => 'Telefon',
+                'e-mail', 'email', 'per e-mail', 'per email' => 'E-Mail',
+                default => $contactMethod,
+            };
+            ?>
+            <span>Kontakt per <b><?= $escape($contactLabel) ?></b></span>
+          <?php endif; ?>
           <?php if ($p['expiry']): ?><span>Gutschein gültig bis <b><?= $escape($p['expiry']) ?></b></span><?php endif; ?>
         </div>
         <div class="cp-chips">

@@ -60,6 +60,22 @@ check($requests[0]['sorts'] === [['propertyName' => 'gutscheingultigkeit', 'dire
 check(in_array('pool_kurzbeschreibung', $requests[0]['properties'], true) && !in_array('weitere_informationen', $requests[0]['properties'], true), 'short description replaces raw form text');
 fails(static fn () => $client->openContacts('weitere_informationen'), 'Beschreibungsfeld');
 
+$reviewClient = new HubSpotClient(new MockHttpClient(static function ($method, $url, $options) {
+    $body = json_decode($options['body'], true);
+    check($body['filterGroups'][0]['filters'][0]['values'] === ['offen', 'zurueck_im_pool', 'interesse_eingegangen'], 'review requests only active statuses');
+
+    return jsonResponse(['results' => [
+        ['id' => '1', 'properties' => ['pool_status' => 'offen']],
+        ['id' => '2', 'properties' => ['pool_status' => 'interesse_eingegangen']],
+        ['id' => '3', 'properties' => ['pool_status' => 'zurueck_im_pool']],
+        ['id' => '4', 'properties' => ['pool_status' => 'freigegeben']],
+        ['id' => '5', 'properties' => ['pool_status' => 'vergeben']],
+        ['id' => '6', 'properties' => ['pool_status' => '']],
+        ['id' => '7', 'properties' => []],
+    ]]);
+}), 'test-only-token');
+check(array_keys($reviewClient->reviewContacts()) === [1, 2, 3], 'review displays only active requests');
+
 $failing = new HubSpotClient(new MockHttpClient(new MockResponse('SECRET', ['http_code' => 429])), 'token');
 fails(static fn () => $failing->openContacts(), 'HTTP 429');
 $mismatch = new HubSpotClient(new MockHttpClient(jsonResponse(['results' => []])), 'token');
@@ -202,6 +218,7 @@ $pool->approve(1, 2, [1], '7', 'coach2@example.org');
 check(count($patches) === $beforeApproval + 1, 'duplicate approval never repeats PATCH/workflow');
 fails(static fn () => $pool->approve(1, 2, [1], '7', 'coach@example.org'), 'anderen Coach');
 check($pool->listing() === [], 'approved request disappears from coach cards');
+check($pool->reviewListing(1, 2, [1]) === [], 'approved request disappears from the review table');
 check(count($tasks) === 3, 'approval creates no task or outgoing mail');
 
 // Explizite Ablehnung und unklarer Timeout haben unterschiedliche Wiederholungsregeln.

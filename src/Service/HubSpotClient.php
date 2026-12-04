@@ -41,7 +41,7 @@ class HubSpotClient
     /** Personenbezogene Vergabedaten werden ausschließlich nach der Prüferprüfung geladen. */
     public function reviewContacts(): array
     {
-        return $this->searchContacts(array_merge(self::OPEN, [self::INTERESTED, self::APPROVED]), array_merge(self::FIELDS, ['pool_interesse_von', 'pool_freigegeben_fuer']));
+        return $this->searchContacts(array_merge(self::OPEN, [self::INTERESTED]), array_merge(self::FIELDS, ['pool_interesse_von', 'pool_freigegeben_fuer']));
     }
 
     private function searchContacts(array $statuses, array $properties): array
