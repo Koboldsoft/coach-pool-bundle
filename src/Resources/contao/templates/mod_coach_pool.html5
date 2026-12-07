@@ -11,6 +11,15 @@ $labels = [
     'gutscheingultigkeit' => 'Gutschein gültig bis', 'zeitraum_fur_start' => 'Gewünschter Start',
     'bevorzugter_kontaktweg' => 'Bevorzugter Kontaktweg', 'zielgruppe' => 'Zielgruppe', 'branche__kategorie' => 'Branche',
 ];
+$contactLabels = [
+    'telefon' => 'Telefon',
+    'telefonisch' => 'Telefon',
+    'telefonisch (anruf)' => 'Telefon',
+    'e-mail' => 'E-Mail',
+    'email' => 'E-Mail',
+    'per e-mail' => 'E-Mail',
+    'per email' => 'E-Mail',
+];
 ?>
 <div class="coach-pool-view">
 <?php if (!$this->authorized): ?>
@@ -76,11 +85,7 @@ $labels = [
           <?php if (!empty($entry['bevorzugter_kontaktweg'])): ?>
             <?php
             $contactMethod = trim($entry['bevorzugter_kontaktweg']);
-            $contactLabel = match (strtolower($contactMethod)) {
-                'telefon', 'telefonisch', 'telefonisch (anruf)' => 'Telefon',
-                'e-mail', 'email', 'per e-mail', 'per email' => 'E-Mail',
-                default => $contactMethod,
-            };
+            $contactLabel = $contactLabels[strtolower($contactMethod)] ?? $contactMethod;
             ?>
             <span>Kontakt per <b><?= $escape($contactLabel) ?></b></span>
           <?php endif; ?>
